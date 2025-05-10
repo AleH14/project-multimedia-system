@@ -36,7 +36,6 @@ import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import sm.ajh.graficos.APaintTools;
 import sm.ajh.ui.Lienzo2D;
-import sm.image.ImageTools;
 import sm.image.KernelProducer;
 import sm.image.LookupTableProducer;
 import sm.iu.DialogoFuncionABC;
@@ -55,6 +54,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         initComponents();
 
         setLocationRelativeTo(null);
+         blockButtons();
         
     }
             ManejadorVentanaInterna manejador = new ManejadorVentanaInterna();
@@ -169,6 +169,8 @@ private void conectarPixelListener(VentanaInterna vi) {
         jMenuItemColorConvertOp = new javax.swing.JMenuItem();
         jMenuItemAffineTransformOp = new javax.swing.JMenuItem();
         jMenuItemLookupOp = new javax.swing.JMenuItem();
+        jMenuItemNegativeImage = new javax.swing.JMenuItem();
+        jMenuItemDuplicateImage = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Paint2D");
@@ -867,6 +869,22 @@ private void conectarPixelListener(VentanaInterna vi) {
         });
         jMenuImage.add(jMenuItemLookupOp);
 
+        jMenuItemNegativeImage.setText("Negative Image");
+        jMenuItemNegativeImage.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItemNegativeImageActionPerformed(evt);
+            }
+        });
+        jMenuImage.add(jMenuItemNegativeImage);
+
+        jMenuItemDuplicateImage.setText("Duplicate Image");
+        jMenuItemDuplicateImage.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItemDuplicateImageActionPerformed(evt);
+            }
+        });
+        jMenuImage.add(jMenuItemDuplicateImage);
+
         jMenuBar1.add(jMenuImage);
 
         setJMenuBar(jMenuBar1);
@@ -1085,6 +1103,9 @@ private void conectarPixelListener(VentanaInterna vi) {
         }
 
     }//GEN-LAST:event_jMenuItemSaveActionPerformed
+
+ 
+
 
     private void jMenuItemRescaleOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemRescaleOpActionPerformed
         // TODO add your handling code here:
@@ -1326,7 +1347,6 @@ private void conectarPixelListener(VentanaInterna vi) {
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
-
                 for (int i = 0; i < img.getRaster().getNumBands(); i++) {
                     BufferedImage imgBands = getImageBand(img, i);
                     vi = new VentanaInterna();
@@ -1387,7 +1407,9 @@ private void conectarPixelListener(VentanaInterna vi) {
                     vi.setVisible(true);
                     
 
-                } catch (Exception e) {
+                } catch (IllegalArgumentException e) {
+
+                    System.err.println(e.getLocalizedMessage());
                 }
 
             }
@@ -1557,6 +1579,13 @@ private void conectarPixelListener(VentanaInterna vi) {
     }//GEN-LAST:event_jButtonRotate180ActionPerformed
 
 
+    private void blockButtons(){
+       /* if(vi==null){
+            jButtonOperator.setEnabled(false);
+        }else{
+             jButtonOperator.setEnabled(true);
+        }*/
+    }
     private void jButtonOperatorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOperatorActionPerformed
         // TODO add your handling code here:
         if (jButtonOperator.isSelected()) {
@@ -1585,47 +1614,29 @@ private void conectarPixelListener(VentanaInterna vi) {
         }
     }//GEN-LAST:event_jButtonOperatorActionPerformed
 
-    private void imageTransfor(int a, int b, int c) {
+    private void imageTransfor(int a, int b, int c, BufferedImage img) {
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
-            if (imgSource != null) {
+            if (img != null) {
                 try {
-                    //crear copia de imagen y crear funcion para modifcar los para metros en los SliderSBC
                     byte funcionT[] = new byte[256];
                      int function ;
                     for (int x = 0; x < 256; x++) {
-
-          
-
                         if (x < 128) {
                             function = ((b - a) * x) / (128) + a;
-
                         } else {
                             function = ((c - b) * (x - 128)) /(127) + b;
-
                         }
-                                      System.out.println("x = " + x + ", function = " + function);
-
                         funcionT[x] = (byte) (function);
-
                     }
-                   /* for (int x = 128; x < 256; x++) {
-                        int function = ((c - a) * (x - 128)) / (127) + b;
-                                                System.out.println(function);
-
-                       
-
-
-                    }*/
-
                     BufferedImage imgdest = new BufferedImage(
-                            imgSource.getWidth(),
-                            imgSource.getHeight(),
-                            imgSource.getType()
+                            img.getWidth(),
+                            img.getHeight(),
+                            img.getType()
                     );
                     tabla = new ByteLookupTable(0, funcionT);
                     lop = new LookupOp(tabla, null);
-                    lop.filter( imgSource, imgdest);
+                    lop.filter( img, imgdest);
                     vi.getLienzo2D().setImage(imgdest);
                     vi.getLienzo2D().repaint();
                 } catch (IllegalArgumentException e) {
@@ -1637,20 +1648,60 @@ private void conectarPixelListener(VentanaInterna vi) {
     private void jSliderAStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderAStateChanged
         // TODO add your handling code here:
         dlgFuncion.setA(jSliderA.getValue());
-        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue());
+        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
     }//GEN-LAST:event_jSliderAStateChanged
 
     private void jSliderBStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderBStateChanged
         // TODO add your handling code here:
         dlgFuncion.setB(jSliderB.getValue());
-        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue());
+        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
+
     }//GEN-LAST:event_jSliderBStateChanged
 
     private void jSliderCStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderCStateChanged
         // TODO add your handling code here:
         dlgFuncion.setC(jSliderC.getValue());
-        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue());
+        imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
+
     }//GEN-LAST:event_jSliderCStateChanged
+
+    private void jMenuItemNegativeImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemNegativeImageActionPerformed
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if (img != null) {
+                try {
+                    //el valor de a es el unico que tiene que ser modificado en este caso en la imagen original.
+                    //si a inicial en (0,255) la funcion de x<128 iniciara en el negativ
+                    //en el siguiente tramo todo se mantiene igual.
+                    imageTransfor(255, 128, 255, img);
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+
+    }//GEN-LAST:event_jMenuItemNegativeImageActionPerformed
+
+    private void jMenuItemDuplicateImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemDuplicateImageActionPerformed
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if(vi!=null){
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if(img!=null){
+                try {
+                    vi = new VentanaInterna();
+                    vi.getLienzo2D().setImage(img);
+                    vi.setTitle("Copia");
+                    jDesktopPaneColorSpace.add(vi);
+                    vi.setVisible(true);
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+    }//GEN-LAST:event_jMenuItemDuplicateImageActionPerformed
     private Kernel getKernelOutLine(int a){
         if(a==0){
          float filtroUnit[]={1};
@@ -1778,7 +1829,9 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JMenuItem jMenuItemBandCombineOp;
     private javax.swing.JMenuItem jMenuItemColorConvertOp;
     private javax.swing.JMenuItem jMenuItemConvolveOp;
+    private javax.swing.JMenuItem jMenuItemDuplicateImage;
     private javax.swing.JMenuItem jMenuItemLookupOp;
+    private javax.swing.JMenuItem jMenuItemNegativeImage;
     private javax.swing.JMenuItem jMenuItemNew;
     private javax.swing.JMenuItem jMenuItemOpen;
     private javax.swing.JMenuItem jMenuItemRescaleOp;
