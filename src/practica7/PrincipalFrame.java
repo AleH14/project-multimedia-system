@@ -54,7 +54,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         initComponents();
 
         setLocationRelativeTo(null);
-         blockButtons();
+
         
     }
             ManejadorVentanaInterna manejador = new ManejadorVentanaInterna();
@@ -1579,21 +1579,16 @@ private void conectarPixelListener(VentanaInterna vi) {
     }//GEN-LAST:event_jButtonRotate180ActionPerformed
 
 
-    private void blockButtons(){
-       /* if(vi==null){
-            jButtonOperator.setEnabled(false);
-        }else{
-             jButtonOperator.setEnabled(true);
-        }*/
-    }
+
     private void jButtonOperatorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOperatorActionPerformed
         // TODO add your handling code here:
-        if (jButtonOperator.isSelected()) {
+          dlgFuncion = new DialogoFuncionABC(this);
+
+        if (jButtonOperator.isSelected() && vi!=null) {
             createCopyImage();
             jSliderA.setEnabled(true);
             jSliderB.setEnabled(true);
             jSliderC.setEnabled(true);
-            dlgFuncion = new DialogoFuncionABC(this);
             dlgFuncion.setABC(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue()); //a, b y c los valores del slider
             dlgFuncion.setVisible(true);
 
