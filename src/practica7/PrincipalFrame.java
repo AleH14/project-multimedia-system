@@ -35,9 +35,14 @@ import javax.swing.event.InternalFrameAdapter;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import sm.ajh.graficos.APaintTools;
+import sm.ajh.image.ModifyToneOp;
+import sm.ajh.image.PosterizarOp;
+import sm.ajh.image.RojoOp;
 import sm.ajh.ui.Lienzo2D;
 import sm.image.KernelProducer;
 import sm.image.LookupTableProducer;
+import sm.image.SepiaOp;
+import sm.image.TintOp;
 import sm.iu.DialogoFuncionABC;
 
 
@@ -134,6 +139,14 @@ private void conectarPixelListener(VentanaInterna vi) {
         jComboBoxColorBands = new javax.swing.JComboBox<>();
         jSeparator6 = new javax.swing.JToolBar.Separator();
         jButton2 = new javax.swing.JButton();
+        jButtonDye = new javax.swing.JButton();
+        jButtonSepia = new javax.swing.JButton();
+        jButtonRed = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+        jSliderPosterize = new javax.swing.JSlider();
+        jButtonPalette = new javax.swing.JToggleButton();
+        jSliderTone = new javax.swing.JSlider();
+        jSlideThreshold = new javax.swing.JSlider();
         jPanel1 = new javax.swing.JPanel();
         jLabelTool = new javax.swing.JLabel();
         jLabelCoordinates = new javax.swing.JLabel();
@@ -475,6 +488,99 @@ private void conectarPixelListener(VentanaInterna vi) {
         });
         jToolBar2.add(jButton2);
 
+        jButtonDye.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/tintar.png"))); // NOI18N
+        jButtonDye.setFocusable(false);
+        jButtonDye.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButtonDye.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jButtonDye.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonDyeActionPerformed(evt);
+            }
+        });
+        jToolBar2.add(jButtonDye);
+
+        jButtonSepia.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/sepia.png"))); // NOI18N
+        jButtonSepia.setFocusable(false);
+        jButtonSepia.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButtonSepia.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jButtonSepia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonSepiaActionPerformed(evt);
+            }
+        });
+        jToolBar2.add(jButtonSepia);
+
+        jButtonRed.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/rojo.png"))); // NOI18N
+        jButtonRed.setFocusable(false);
+        jButtonRed.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButtonRed.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jButtonRed.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonRedActionPerformed(evt);
+            }
+        });
+        jToolBar2.add(jButtonRed);
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/posterizar.png"))); // NOI18N
+        jToolBar2.add(jLabel5);
+
+        jSliderPosterize.setMinimum(2);
+        jSliderPosterize.setValue(2);
+        jSliderPosterize.setMaximumSize(new java.awt.Dimension(40, 20));
+        jSliderPosterize.setMinimumSize(new java.awt.Dimension(40, 20));
+        jSliderPosterize.setPreferredSize(new java.awt.Dimension(40, 20));
+        jSliderPosterize.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                jSliderPosterizeStateChanged(evt);
+            }
+        });
+        jSliderPosterize.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                jSliderPosterizeFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                jSliderPosterizeFocusLost(evt);
+            }
+        });
+        jToolBar2.add(jSliderPosterize);
+
+        jButtonPalette.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/paleta.png"))); // NOI18N
+        jButtonPalette.setFocusable(false);
+        jButtonPalette.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButtonPalette.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jButtonPalette.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonPaletteActionPerformed(evt);
+            }
+        });
+        jToolBar2.add(jButtonPalette);
+
+        jSliderTone.setMaximum(360);
+        jSliderTone.setValue(0);
+        jSliderTone.setEnabled(false);
+        jSliderTone.setMaximumSize(new java.awt.Dimension(40, 20));
+        jSliderTone.setMinimumSize(new java.awt.Dimension(40, 20));
+        jSliderTone.setPreferredSize(new java.awt.Dimension(40, 20));
+        jSliderTone.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                jSliderToneStateChanged(evt);
+            }
+        });
+        jToolBar2.add(jSliderTone);
+
+        jSlideThreshold.setMaximum(180);
+        jSlideThreshold.setValue(0);
+        jSlideThreshold.setEnabled(false);
+        jSlideThreshold.setMaximumSize(new java.awt.Dimension(40, 20));
+        jSlideThreshold.setMinimumSize(new java.awt.Dimension(40, 20));
+        jSlideThreshold.setPreferredSize(new java.awt.Dimension(40, 20));
+        jSlideThreshold.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                jSlideThresholdStateChanged(evt);
+            }
+        });
+        jToolBar2.add(jSlideThreshold);
+
         jPanel1.setBackground(new java.awt.Color(204, 204, 204));
         jPanel1.setPreferredSize(new java.awt.Dimension(669, 40));
 
@@ -509,7 +615,7 @@ private void conectarPixelListener(VentanaInterna vi) {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jToolBar2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 1026, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 1198, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -782,11 +888,11 @@ private void conectarPixelListener(VentanaInterna vi) {
         jDesktopPaneColorSpace.setLayout(jDesktopPaneColorSpaceLayout);
         jDesktopPaneColorSpaceLayout.setHorizontalGroup(
             jDesktopPaneColorSpaceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1026, Short.MAX_VALUE)
+            .addGap(0, 1198, Short.MAX_VALUE)
         );
         jDesktopPaneColorSpaceLayout.setVerticalGroup(
             jDesktopPaneColorSpaceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 213, Short.MAX_VALUE)
+            .addGap(0, 218, Short.MAX_VALUE)
         );
 
         getContentPane().add(jDesktopPaneColorSpace, java.awt.BorderLayout.CENTER);
@@ -894,18 +1000,19 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButtonColorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonColorActionPerformed
         // TODO add your handling code here:
-        Lienzo2D lienzo = getSelectedLienzo();
-        if (lienzo != null) {
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
             Color nuevoColor = JColorChooser.showDialog(this, "Choose a color", colorFigure);
             getSelectedLienzo().setColorFigure(nuevoColor);
 
             if (nuevoColor != null) {
                 colorFigure = nuevoColor;
                 jButtonColor.setBackground(colorFigure);
-                lienzo.updateSelectedShapeProperties();
+
+                vi.getLienzo2D().updateSelectedShapeProperties();
 
             }
-            lienzo.repaint();
+            vi.getLienzo2D().repaint();
         }
 
     }//GEN-LAST:event_jButtonColorActionPerformed
@@ -1592,9 +1699,8 @@ private void conectarPixelListener(VentanaInterna vi) {
             dlgFuncion.setABC(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue()); //a, b y c los valores del slider
             dlgFuncion.setVisible(true);
 
-
         } else {
-            imgSource = null;
+            imgSource = null;   
             jSliderA.setEnabled(false);
             jSliderB.setEnabled(false);
             jSliderC.setEnabled(false);
@@ -1697,6 +1803,139 @@ private void conectarPixelListener(VentanaInterna vi) {
             }
         }
     }//GEN-LAST:event_jMenuItemDuplicateImageActionPerformed
+
+    private void jButtonPaletteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPaletteActionPerformed
+        // TODO add your handling code here:
+        if (jButtonPalette.isSelected()) {
+            createCopyImage();
+            jSliderTone.setEnabled(true);
+            jSlideThreshold.setEnabled(true);
+
+        } else {
+            imgSource = null;
+            jSliderTone.setEnabled(false);
+            jSlideThreshold.setEnabled(false);
+            jSliderTone.setValue(0);
+            jSlideThreshold.setValue(0);
+
+        }
+    }//GEN-LAST:event_jButtonPaletteActionPerformed
+
+    private void jButtonDyeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDyeActionPerformed
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if (img != null) {
+                try {
+                    TintOp tintado = new TintOp(jButtonColor.getBackground(), 0.5f);
+                    tintado.filter(img, img);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+    }//GEN-LAST:event_jButtonDyeActionPerformed
+
+    private void jButtonSepiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonSepiaActionPerformed
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if (img != null) {
+                try {
+                    SepiaOp sepia = new SepiaOp();
+                    sepia.filter(img, img);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+
+            }
+        }
+    }//GEN-LAST:event_jButtonSepiaActionPerformed
+
+    private void jSliderPosterizeFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jSliderPosterizeFocusGained
+        // TODO add your handling code here:
+        createCopyImage();
+    }//GEN-LAST:event_jSliderPosterizeFocusGained
+
+    private void jSliderPosterizeFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jSliderPosterizeFocusLost
+        // TODO add your handling code here:
+        imgSource=null;
+        jSliderPosterize.setValue(2);
+    }//GEN-LAST:event_jSliderPosterizeFocusLost
+
+    private void jSliderPosterizeStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderPosterizeStateChanged
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            if (imgSource != null) {
+                try {
+                    PosterizarOp Pop = new PosterizarOp(jSliderPosterize.getValue());
+                    BufferedImage dest = Pop.filter(imgSource, null);
+                    vi.getLienzo2D().setImage(dest);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+
+            }
+
+        }
+    }//GEN-LAST:event_jSliderPosterizeStateChanged
+
+    private void jButtonRedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRedActionPerformed
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if (img != null) {
+                try {
+                    RojoOp rojoop = new RojoOp(30);
+                    rojoop.filter(img, img);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+    }//GEN-LAST:event_jButtonRedActionPerformed
+
+    private void jSlideThresholdStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSlideThresholdStateChanged
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            if (imgSource != null) {
+                try {
+                    ModifyToneOp MtOp = new ModifyToneOp(jButtonColor.getBackground(), jSlideThreshold.getValue(), jSliderTone.getValue());
+                    BufferedImage dest = MtOp.filter(imgSource, null);
+                    vi.getLienzo2D().setImage(dest);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+    }//GEN-LAST:event_jSlideThresholdStateChanged
+
+    private void jSliderToneStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderToneStateChanged
+        // TODO add your handling code here:
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            if (imgSource != null) {
+                try {
+                    ModifyToneOp MtOp = new ModifyToneOp(jButtonColor.getBackground(), jSlideThreshold.getValue(), jSliderTone.getValue());
+                    BufferedImage dest = MtOp.filter(imgSource, null);
+                    vi.getLienzo2D().setImage(dest);
+                    vi.getLienzo2D().repaint();
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+    }//GEN-LAST:event_jSliderToneStateChanged
     private Kernel getKernelOutLine(int a){
         if(a==0){
          float filtroUnit[]={1};
@@ -1803,11 +2042,15 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JButton jButtonContrast;
     private javax.swing.JButton jButtonDarken;
     private javax.swing.JButton jButtonDecrease;
+    private javax.swing.JButton jButtonDye;
     private javax.swing.JButton jButtonIncrease;
     private javax.swing.JButton jButtonLight;
     private javax.swing.JToggleButton jButtonOperator;
     private javax.swing.JButton jButtonOperator1;
+    private javax.swing.JToggleButton jButtonPalette;
+    private javax.swing.JButton jButtonRed;
     private javax.swing.JButton jButtonRotate180;
+    private javax.swing.JButton jButtonSepia;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBoxColorBands;
     private javax.swing.JDesktopPane jDesktopPaneColorSpace;
@@ -1815,6 +2058,7 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabelCoordinates;
     private javax.swing.JLabel jLabelTool;
     private javax.swing.JMenuBar jMenuBar1;
@@ -1841,6 +2085,7 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JToolBar.Separator jSeparator6;
     private javax.swing.JToolBar.Separator jSeparator7;
     private javax.swing.JToolBar.Separator jSeparator8;
+    private javax.swing.JSlider jSlideThreshold;
     private javax.swing.JSlider jSliderA;
     private javax.swing.JSlider jSliderB;
     private javax.swing.JSlider jSliderBlur;
@@ -1848,7 +2093,9 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JSlider jSliderC;
     private javax.swing.JSlider jSliderConstrast;
     private javax.swing.JSlider jSliderOutline;
+    private javax.swing.JSlider jSliderPosterize;
     private javax.swing.JSlider jSliderStroke;
+    private javax.swing.JSlider jSliderTone;
     private javax.swing.JToggleButton jToggleButtonCurve;
     private javax.swing.JToggleButton jToggleButtonDelete;
     private javax.swing.JToggleButton jToggleButtonEllipse;
