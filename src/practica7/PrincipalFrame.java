@@ -29,6 +29,8 @@ import java.awt.image.WritableRaster;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import javax.sound.sampled.LineEvent;
+import javax.sound.sampled.LineListener;
 import javax.swing.JColorChooser;
 import javax.swing.JFileChooser;
 import javax.swing.event.InternalFrameAdapter;
@@ -44,7 +46,8 @@ import sm.image.LookupTableProducer;
 import sm.image.SepiaOp;
 import sm.image.TintOp;
 import sm.iu.DialogoFuncionABC;
-
+import sm.sound.SMClipPlayer;
+import sm.sound.SMSoundRecorder;
 
 /**
  *
@@ -60,9 +63,8 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
         setLocationRelativeTo(null);
 
-        
     }
-            ManejadorVentanaInterna manejador = new ManejadorVentanaInterna();
+    ManejadorVentanaInterna manejador = new ManejadorVentanaInterna();
 
     Color colorFigure;
     File file;
@@ -73,31 +75,37 @@ public class PrincipalFrame extends javax.swing.JFrame {
     Kernel k;
     String typeImg;
     BandCombineOp bcop;
-    LookupTable lt ;
+    LookupTable lt;
     LookupOp lop;
     AffineTransform at;
     AffineTransformOp atop;
     LookupTable tabla;
     VentanaInterna vi;
-    DialogoFuncionABC dlgFuncion ;
+    DialogoFuncionABC dlgFuncion;
+    SMClipPlayer player = null;
+    SMSoundRecorder recorder = null;
+    File recordFile;
     
-private void conectarPixelListener(VentanaInterna vi) {
-    vi.getLienzo2D().addPropertyChangeListener(
-        Lienzo2D.PROP_PIXEL,
-        evt -> lblStatus.setText(evt.getNewValue().toString())
-    );
-}
+    
 
 
-        private Lienzo2D getSelectedLienzo() {
+    private void conectarPixelListener(VentanaInterna vi) {
+        vi.getLienzo2D().addPropertyChangeListener(
+                Lienzo2D.PROP_PIXEL,
+                evt -> lblStatus.setText(evt.getNewValue().toString())
+        );
+    }
+
+    private Lienzo2D getSelectedLienzo() {
         VentanaInterna vi;
-       
+
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         vi.getLienzo2D().setLockedSound(file = new File(getClass().getResource("/sounds/fijar.wav").getFile()));
         vi.getLienzo2D().setDeleteSound(file = new File(getClass().getResource("/sounds/eliminar.wav").getFile()));
-          
+
         return vi != null ? vi.getLienzo2D() : null;
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -169,12 +177,21 @@ private void conectarPixelListener(VentanaInterna vi) {
         jToggleButtonTransparency = new javax.swing.JToggleButton();
         jToggleButtonSmooth = new javax.swing.JToggleButton();
         jSliderStroke = new javax.swing.JSlider();
+        jSeparator9 = new javax.swing.JToolBar.Separator();
+        jToggleButtonPlay = new javax.swing.JToggleButton();
+        jToggleButtonStop = new javax.swing.JToggleButton();
+        jSeparator10 = new javax.swing.JToolBar.Separator();
+        jComboBoxListSounds = new javax.swing.JComboBox<>();
+        jSeparator11 = new javax.swing.JToolBar.Separator();
+        jToggleButtonRecord = new javax.swing.JToggleButton();
         jDesktopPaneColorSpace = new javax.swing.JDesktopPane();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenuFile = new javax.swing.JMenu();
         jMenuItemNew = new javax.swing.JMenuItem();
         jMenuItemOpen = new javax.swing.JMenuItem();
         jMenuItemSave = new javax.swing.JMenuItem();
+        jSeparator12 = new javax.swing.JToolBar.Separator();
+        jMenuItemOpenAudio = new javax.swing.JMenuItem();
         jMenuImage = new javax.swing.JMenu();
         jMenuItemRescaleOp = new javax.swing.JMenuItem();
         jMenuItemConvolveOp = new javax.swing.JMenuItem();
@@ -882,6 +899,71 @@ private void conectarPixelListener(VentanaInterna vi) {
         });
         jToolBar1.add(jSliderStroke);
 
+        jSeparator9.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator9.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator9.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jToolBar1.add(jSeparator9);
+
+        jToggleButtonPlay.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IconosSounds/play.png"))); // NOI18N
+        jToggleButtonPlay.setToolTipText("Play");
+        jToggleButtonPlay.setAlignmentX(0.5F);
+        jToggleButtonPlay.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jToggleButtonPlay.setBorderPainted(false);
+        jToggleButtonPlay.setFocusable(false);
+        jToggleButtonPlay.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jToggleButtonPlay.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jToggleButtonPlay.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jToggleButtonPlayActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(jToggleButtonPlay);
+
+        jToggleButtonStop.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IconosSounds/stop.png"))); // NOI18N
+        jToggleButtonStop.setToolTipText("Play");
+        jToggleButtonStop.setAlignmentX(0.5F);
+        jToggleButtonStop.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jToggleButtonStop.setBorderPainted(false);
+        jToggleButtonStop.setFocusable(false);
+        jToggleButtonStop.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jToggleButtonStop.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jToggleButtonStop.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jToggleButtonStopActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(jToggleButtonStop);
+
+        jSeparator10.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator10.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator10.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jToolBar1.add(jSeparator10);
+
+        jComboBoxListSounds.setMaximumSize(new java.awt.Dimension(120, 22));
+        jComboBoxListSounds.setMinimumSize(new java.awt.Dimension(120, 22));
+        jComboBoxListSounds.setPreferredSize(new java.awt.Dimension(120, 22));
+        jToolBar1.add(jComboBoxListSounds);
+
+        jSeparator11.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator11.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator11.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jToolBar1.add(jSeparator11);
+
+        jToggleButtonRecord.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IconosSounds/record.png"))); // NOI18N
+        jToggleButtonRecord.setToolTipText("Play");
+        jToggleButtonRecord.setAlignmentX(0.5F);
+        jToggleButtonRecord.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jToggleButtonRecord.setBorderPainted(false);
+        jToggleButtonRecord.setFocusable(false);
+        jToggleButtonRecord.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jToggleButtonRecord.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jToggleButtonRecord.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jToggleButtonRecordActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(jToggleButtonRecord);
+
         getContentPane().add(jToolBar1, java.awt.BorderLayout.NORTH);
 
         javax.swing.GroupLayout jDesktopPaneColorSpaceLayout = new javax.swing.GroupLayout(jDesktopPaneColorSpace);
@@ -899,6 +981,7 @@ private void conectarPixelListener(VentanaInterna vi) {
 
         jMenuFile.setText("File");
 
+        jMenuItemNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/nuevo.png"))); // NOI18N
         jMenuItemNew.setText("New");
         jMenuItemNew.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -907,6 +990,7 @@ private void conectarPixelListener(VentanaInterna vi) {
         });
         jMenuFile.add(jMenuItemNew);
 
+        jMenuItemOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/abrir.png"))); // NOI18N
         jMenuItemOpen.setText("Open");
         jMenuItemOpen.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -915,6 +999,7 @@ private void conectarPixelListener(VentanaInterna vi) {
         });
         jMenuFile.add(jMenuItemOpen);
 
+        jMenuItemSave.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/guardar.png"))); // NOI18N
         jMenuItemSave.setText("Save");
         jMenuItemSave.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -922,6 +1007,20 @@ private void conectarPixelListener(VentanaInterna vi) {
             }
         });
         jMenuFile.add(jMenuItemSave);
+
+        jSeparator12.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator12.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator12.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jMenuFile.add(jSeparator12);
+
+        jMenuItemOpenAudio.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IconosSounds/openAudio.png"))); // NOI18N
+        jMenuItemOpenAudio.setText("Open Audio");
+        jMenuItemOpenAudio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItemOpenAudioActionPerformed(evt);
+            }
+        });
+        jMenuFile.add(jMenuItemOpenAudio);
 
         jMenuBar1.add(jMenuFile);
 
@@ -1126,9 +1225,7 @@ private void conectarPixelListener(VentanaInterna vi) {
         img = new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB);
 
         Graphics2D g2d = img.createGraphics();
-               
 
-        
         float[] patron = {5f, 5f};
         g2d.setStroke(new BasicStroke(10f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, patron, 0));
         g2d.setPaint(Color.WHITE);
@@ -1136,7 +1233,7 @@ private void conectarPixelListener(VentanaInterna vi) {
 
         g2d.setPaint(Color.GRAY);
         g2d.draw(new Rectangle2D.Float(0, 0, img.getWidth(), img.getHeight()));
-        
+
         vi.addInternalFrameListener(manejador);
 
         vi.getLienzo2D().setImage(img);
@@ -1144,12 +1241,12 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jMenuItemOpenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemOpenActionPerformed
         // TODO add your handling code here:
-         filterJPG =new FileNameExtensionFilter( "images JPG ", "jpg", "jpeg", "png");
-         filterPNG = new FileNameExtensionFilter("Images PNG","png");
+        filterJPG = new FileNameExtensionFilter("images JPG ", "jpg", "jpeg", "png");
+        filterPNG = new FileNameExtensionFilter("Images PNG", "png");
         JFileChooser dlg = new JFileChooser();
-        
-       dlg.addChoosableFileFilter(filterJPG);
-       dlg.addChoosableFileFilter(filterPNG);
+
+        dlg.addChoosableFileFilter(filterJPG);
+        dlg.addChoosableFileFilter(filterPNG);
 
         int resp = dlg.showOpenDialog(this);
         if (resp == JFileChooser.APPROVE_OPTION) {
@@ -1157,7 +1254,7 @@ private void conectarPixelListener(VentanaInterna vi) {
                 File f = dlg.getSelectedFile();
                 BufferedImage img = ImageIO.read(f);
                 typeImg = getExtension(f);
-                 vi = new VentanaInterna();
+                vi = new VentanaInterna();
                 conectarPixelListener(vi);
                 vi.getLienzo2D().setImage(img);
                 this.jDesktopPaneColorSpace.add(vi);
@@ -1168,17 +1265,17 @@ private void conectarPixelListener(VentanaInterna vi) {
             }
         }
     }//GEN-LAST:event_jMenuItemOpenActionPerformed
-    
-    private static String getExtension(File f){
-    String n = f.getName();
-    int i = n.lastIndexOf('.');
-    return (i == -1) ? "" : n.substring(i+1).toLowerCase();
-}
+
+    private static String getExtension(File f) {
+        String n = f.getName();
+        int i = n.lastIndexOf('.');
+        return (i == -1) ? "" : n.substring(i + 1).toLowerCase();
+    }
     private void jMenuItemSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemSaveActionPerformed
         // TODO add your handling code here:
         filterJPG = new FileNameExtensionFilter("images JPG ", "jpg", "jpeg");
         filterPNG = new FileNameExtensionFilter("Images PNG", "png");
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getPaintedImage();
             if (img != null) {
@@ -1186,22 +1283,22 @@ private void conectarPixelListener(VentanaInterna vi) {
 
                 dlg.addChoosableFileFilter(filterJPG);
                 dlg.addChoosableFileFilter(filterPNG);
-                if("jpg".equals(typeImg)){
+                if ("jpg".equals(typeImg)) {
                     dlg.setFileFilter(filterJPG);
-                }else if("png".equals(typeImg)){
+                } else if ("png".equals(typeImg)) {
                     dlg.setFileFilter(filterPNG);
                 }
 
-               
                 int resp = dlg.showSaveDialog(this);
                 if (resp == JFileChooser.APPROVE_OPTION) {
                     try {
                         System.out.println(typeImg);
-                        
+
                         File f = dlg.getSelectedFile();
                         f = new File(f.getAbsolutePath() + "." + typeImg);
                         ImageIO.write(img, typeImg, f);
                         vi.setTitle(f.getName());
+                        
                     } catch (IOException ex) {
                         System.err.println("Error al guardar la imagen");
                     }
@@ -1211,12 +1308,10 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     }//GEN-LAST:event_jMenuItemSaveActionPerformed
 
- 
-
 
     private void jMenuItemRescaleOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemRescaleOpActionPerformed
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1235,7 +1330,7 @@ private void conectarPixelListener(VentanaInterna vi) {
     private void jMenuItemConvolveOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemConvolveOpActionPerformed
         // TODO add your handling code here:
 
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         float filter[] = {1 / 10f, 1 / 10f, 1 / 10f,
             1 / 10f, 1 / 2f, 1 / 10,
             1 / 10f, 1 / 10f, 1 / 10f};
@@ -1245,7 +1340,7 @@ private void conectarPixelListener(VentanaInterna vi) {
                 try {
                     k = new Kernel(3, 3, filter);
                     cop = new ConvolveOp(k);
-                    imgDestination  = cop.filter(img, null);
+                    imgDestination = cop.filter(img, null);
                     vi.getLienzo2D().setImage(imgDestination);
                     vi.getLienzo2D().repaint();
 
@@ -1259,18 +1354,18 @@ private void conectarPixelListener(VentanaInterna vi) {
     private void jSliderBrightnessFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jSliderBrightnessFocusGained
         // TODO add your handling code here:
         createCopyImage();
-        
+
     }//GEN-LAST:event_jSliderBrightnessFocusGained
     //create a copy of the original canvas image 
-    private void createCopyImage(){
-          vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
-         if (vi != null) {
+    private void createCopyImage() {
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
             ColorModel cm = vi.getLienzo2D().getImage().getColorModel();
             WritableRaster raster = vi.getLienzo2D().getImage().copyData(null);
             boolean alfaPre = vi.getLienzo2D().getImage().isAlphaPremultiplied();
             imgSource = new BufferedImage(cm, raster, alfaPre, null);
         }
-        
+
     }
     private void jSliderBrightnessFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jSliderBrightnessFocusLost
         // TODO add your handling code here:
@@ -1280,17 +1375,20 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderBrightnessStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderBrightnessStateChanged
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
-        if(vi!=null){
+        jSliderBrightness.setToolTipText("Brightness: " + jSliderBrightness.getValue());
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+
             if (imgSource != null) {
                 try {
+
                     rop = new RescaleOp(1.0F, jSliderBrightness.getValue(), null);
                     rop.filter(imgSource, vi.getLienzo2D().getImage());
                     jDesktopPaneColorSpace.repaint();
                 } catch (IllegalArgumentException e) {
                     System.err.println(e.getLocalizedMessage());
                 }
-            }            
+            }
         }
     }//GEN-LAST:event_jSliderBrightnessStateChanged
 
@@ -1307,34 +1405,36 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderConstrastStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderConstrastStateChanged
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
-        if(vi!=null){
-            if(imgSource != null){
+        jSliderConstrast.setToolTipText("Constrast: " + jSliderConstrast.getValue());
+
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            if (imgSource != null) {
                 try {
-                    rop = new RescaleOp(jSliderConstrast.getValue()/10f,0,null);
+                    rop = new RescaleOp(jSliderConstrast.getValue() / 10f, 0, null);
                     rop.filter(imgSource, vi.getLienzo2D().getImage());
                     vi.getLienzo2D().repaint();
                 } catch (IllegalArgumentException e) {
                     System.err.println(e.getLocalizedMessage());
                 }
-            }   
+            }
         }
-        
+
     }//GEN-LAST:event_jSliderConstrastStateChanged
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
-             k = getKernel(this.jComboBox1.getSelectedIndex());
-            if (img != null && k!=null) {
+            k = getKernel(this.jComboBox1.getSelectedIndex());
+            if (img != null && k != null) {
                 try {
                     cop = new ConvolveOp(k);
                     imgDestination = cop.filter(img, null);
                     vi.getLienzo2D().setImage(imgDestination);
                     vi.getLienzo2D().repaint();
-                    
+
                 } catch (IllegalArgumentException e) {
                     System.err.println(e.getLocalizedMessage());
                 }
@@ -1352,12 +1452,14 @@ private void conectarPixelListener(VentanaInterna vi) {
         // TODO add your handling code here:
         imgSource = null;
         this.jSliderBlur.setValue(0);
-          
+
     }//GEN-LAST:event_jSliderBlurFocusLost
 
     private void jSliderBlurStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderBlurStateChanged
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        jSliderBlur.setToolTipText("Blur: " + jSliderBlur.getValue());
+
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1388,7 +1490,9 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderOutlineStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderOutlineStateChanged
         // TODO add your handling code here:
-         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        jSliderOutline.setToolTipText("Outline: " + jSliderOutline.getValue());
+
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1467,15 +1571,15 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
-          vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
-                    float[][] matriz = {    
-                    {0.0F, 0.5F, 0.5F},
-                    {0.5F, 0.0F, 0.5F},
-                    {0.5F, 0.5F, 0.0F}};
+                    float[][] matriz = {
+                        {0.0F, 0.5F, 0.5F},
+                        {0.5F, 0.0F, 0.5F},
+                        {0.5F, 0.5F, 0.0F}};
                     bcop = new BandCombineOp(matriz, null);
                     bcop.filter(img.getRaster(), img.getRaster());
                     vi.getLienzo2D().repaint();
@@ -1512,7 +1616,6 @@ private void conectarPixelListener(VentanaInterna vi) {
                     vi.getLienzo2D().setImage(imgDestination);
                     jDesktopPaneColorSpace.add(vi);
                     vi.setVisible(true);
-                    
 
                 } catch (IllegalArgumentException e) {
 
@@ -1530,8 +1633,8 @@ private void conectarPixelListener(VentanaInterna vi) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
-                     at = AffineTransform.getScaleInstance(1.5, 1.5);
-                     atop = new AffineTransformOp(at, null);
+                    at = AffineTransform.getScaleInstance(1.5, 1.5);
+                    atop = new AffineTransformOp(at, null);
                     BufferedImage imgdest = atop.filter(img, null);
                     vi.getLienzo2D().setImage(imgdest);
                     vi.getLienzo2D().repaint();
@@ -1553,8 +1656,8 @@ private void conectarPixelListener(VentanaInterna vi) {
                     for (int x = 0; x < 256; x++) {
                         funcionT[x] = (byte) (255 - x); // Negativo
                     }
-                     tabla = new ByteLookupTable(0, funcionT);
-                     lop = new LookupOp(tabla, null);
+                    tabla = new ByteLookupTable(0, funcionT);
+                    lop = new LookupOp(tabla, null);
                     BufferedImage imgdest = lop.filter(img, null);
                     vi.getLienzo2D().setImage(imgdest);
                     vi.getLienzo2D().repaint();
@@ -1586,7 +1689,7 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButtonLightActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonLightActionPerformed
         // TODO add your handling code here:
-                vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1605,13 +1708,13 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButtonDarkenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDarkenActionPerformed
         // TODO add your handling code here:
-                vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
-                    
-                    lt = LookupTableProducer.gammaCorrection(128.0,2.0);
+
+                    lt = LookupTableProducer.gammaCorrection(128.0, 2.0);
                     lop = new LookupOp(lt, null);
                     lop.filter(img, img); // Imagen origen y destino iguales
                     vi.getLienzo2D().repaint();
@@ -1628,7 +1731,7 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButtonIncreaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonIncreaseActionPerformed
         // TODO add your handling code here:
-                    vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1666,14 +1769,14 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jButtonRotate180ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRotate180ActionPerformed
         // TODO add your handling code here:
-       vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
                     double r = Math.toRadians(180);
                     Point p = new Point(img.getWidth() / 2, img.getHeight() / 2);
-                     at = AffineTransform.getRotateInstance(r, p.x, p.y);
+                    at = AffineTransform.getRotateInstance(r, p.x, p.y);
                     atop = new AffineTransformOp(at, AffineTransformOp.TYPE_BILINEAR);
                     imgDestination = atop.filter(img, null);
                     vi.getLienzo2D().setImage(imgDestination);
@@ -1686,12 +1789,11 @@ private void conectarPixelListener(VentanaInterna vi) {
     }//GEN-LAST:event_jButtonRotate180ActionPerformed
 
 
-
     private void jButtonOperatorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOperatorActionPerformed
         // TODO add your handling code here:
-          dlgFuncion = new DialogoFuncionABC(this);
+        dlgFuncion = new DialogoFuncionABC(this);
 
-        if (jButtonOperator.isSelected() && vi!=null) {
+        if (jButtonOperator.isSelected() && vi != null) {
             createCopyImage();
             jSliderA.setEnabled(true);
             jSliderB.setEnabled(true);
@@ -1700,7 +1802,7 @@ private void conectarPixelListener(VentanaInterna vi) {
             dlgFuncion.setVisible(true);
 
         } else {
-            imgSource = null;   
+            imgSource = null;
             jSliderA.setEnabled(false);
             jSliderB.setEnabled(false);
             jSliderC.setEnabled(false);
@@ -1708,9 +1810,6 @@ private void conectarPixelListener(VentanaInterna vi) {
             jSliderA.setValue(0);
             jSliderB.setValue(128);
             jSliderC.setValue(255);
-            
-            
-
 
         }
     }//GEN-LAST:event_jButtonOperatorActionPerformed
@@ -1721,12 +1820,12 @@ private void conectarPixelListener(VentanaInterna vi) {
             if (img != null) {
                 try {
                     byte funcionT[] = new byte[256];
-                     int function ;
+                    int function;
                     for (int x = 0; x < 256; x++) {
                         if (x < 128) {
                             function = ((b - a) * x) / (128) + a;
                         } else {
-                            function = ((c - b) * (x - 128)) /(127) + b;
+                            function = ((c - b) * (x - 128)) / (127) + b;
                         }
                         funcionT[x] = (byte) (function);
                     }
@@ -1737,7 +1836,7 @@ private void conectarPixelListener(VentanaInterna vi) {
                     );
                     tabla = new ByteLookupTable(0, funcionT);
                     lop = new LookupOp(tabla, null);
-                    lop.filter( img, imgdest);
+                    lop.filter(img, imgdest);
                     vi.getLienzo2D().setImage(imgdest);
                     vi.getLienzo2D().repaint();
                 } catch (IllegalArgumentException e) {
@@ -1748,12 +1847,15 @@ private void conectarPixelListener(VentanaInterna vi) {
     }
     private void jSliderAStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderAStateChanged
         // TODO add your handling code here:
+        jSliderA.setToolTipText("A: " + jSliderA.getValue());
         dlgFuncion.setA(jSliderA.getValue());
         imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
     }//GEN-LAST:event_jSliderAStateChanged
 
     private void jSliderBStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderBStateChanged
         // TODO add your handling code here:
+        jSliderB.setToolTipText("B: " + jSliderB.getValue());
+
         dlgFuncion.setB(jSliderB.getValue());
         imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
 
@@ -1761,6 +1863,8 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderCStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderCStateChanged
         // TODO add your handling code here:
+        jSliderC.setToolTipText("C: " + jSliderC.getValue());
+
         dlgFuncion.setC(jSliderC.getValue());
         imageTransfor(jSliderA.getValue(), jSliderB.getValue(), jSliderC.getValue(), imgSource);
 
@@ -1788,9 +1892,9 @@ private void conectarPixelListener(VentanaInterna vi) {
     private void jMenuItemDuplicateImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemDuplicateImageActionPerformed
         // TODO add your handling code here:
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
-        if(vi!=null){
+        if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
-            if(img!=null){
+            if (img != null) {
                 try {
                     vi = new VentanaInterna();
                     vi.getLienzo2D().setImage(img);
@@ -1863,12 +1967,14 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderPosterizeFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jSliderPosterizeFocusLost
         // TODO add your handling code here:
-        imgSource=null;
+        imgSource = null;
         jSliderPosterize.setValue(2);
     }//GEN-LAST:event_jSliderPosterizeFocusLost
 
     private void jSliderPosterizeStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderPosterizeStateChanged
         // TODO add your handling code here:
+        jSliderPosterize.setToolTipText("Posterize: " + jSliderPosterize.getValue());
+
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
@@ -1905,6 +2011,8 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSlideThresholdStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSlideThresholdStateChanged
         // TODO add your handling code here:
+        jSlideThreshold.setToolTipText("Threshold: " + jSlideThreshold.getValue());
+
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
@@ -1922,6 +2030,7 @@ private void conectarPixelListener(VentanaInterna vi) {
 
     private void jSliderToneStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderToneStateChanged
         // TODO add your handling code here:
+        jSliderTone.setToolTipText("Tone: " + jSliderTone.getValue());
         vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
@@ -1936,18 +2045,101 @@ private void conectarPixelListener(VentanaInterna vi) {
             }
         }
     }//GEN-LAST:event_jSliderToneStateChanged
-    private Kernel getKernelOutLine(int a){
-        if(a==0){
-         float filtroUnit[]={1};
-         return new Kernel(1,1,filtroUnit);
+
+    private void jMenuItemOpenAudioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemOpenAudioActionPerformed
+        // TODO add your handling code here:
+        FileFilter filterWap = new FileNameExtensionFilter("Audios Wap ", "wap");
+         FileFilter filterPng = new FileNameExtensionFilter("Audios au", "au");
+        JFileChooser dlg = new JFileChooser();
+
+        dlg.addChoosableFileFilter(filterWap);
+        dlg.addChoosableFileFilter(filterPng);
+
+        int resp = dlg.showOpenDialog(this);
+        if (resp == JFileChooser.APPROVE_OPTION) {
+            try {
+                File f = dlg.getSelectedFile();
+                f = new File(f.getAbsolutePath()) {
+                    @Override
+                    public String toString() {
+                        return this.getName();
+                    }
+                };
+                jComboBoxListSounds.addItem(f);
+
+            } catch (IllegalArgumentException ex) {
+                System.err.println("Error al leer la imagen");
+            }
+        }
+    }//GEN-LAST:event_jMenuItemOpenAudioActionPerformed
+
+    private void jToggleButtonPlayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonPlayActionPerformed
+        // TODO add your handling code here:
+        File f = (File) jComboBoxListSounds.getSelectedItem();
+        if (f != null) {
+            player = new SMClipPlayer(f);
+            if (player != null) {
+                player.addLineListener(new ManejadorAudio());
+                player.play();
+            }
+        }
+    }//GEN-LAST:event_jToggleButtonPlayActionPerformed
+
+    private void jToggleButtonStopActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonStopActionPerformed
+        // TODO add your handling code here:
+        File f = (File) jComboBoxListSounds.getSelectedItem();
+        if (f != null) {
+            if (player != null) {
+                player.stop();
+            }
+        }
+        
+        if (recorder != null) {
+            recorder.stop();
+            f = new File(recordFile.getAbsolutePath()) {
+                @Override
+                public String toString() {
+                    return this.getName();
+                }
+            };
+            jComboBoxListSounds.addItem(f);
+            recordFile = null;
+        }
+    }//GEN-LAST:event_jToggleButtonStopActionPerformed
+
+    private void jToggleButtonRecordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonRecordActionPerformed
+        // TODO add your handling code here:
+
+
+        JFileChooser dlg = new JFileChooser();
+
+
+        dlg.setDialogTitle("Escribe el nombre de tu extension");
+        int resp = dlg.showSaveDialog(this);
+        if (resp == JFileChooser.APPROVE_OPTION) {
+            try {
+                recordFile = dlg.getSelectedFile();
+                recorder = new SMSoundRecorder(recordFile);
+                if (recorder != null) {
+                    recorder.record();
+                }
+            } catch (IllegalArgumentException e) {
+                e.getLocalizedMessage();
+            }
+        }       
+    }//GEN-LAST:event_jToggleButtonRecordActionPerformed
+    private Kernel getKernelOutLine(int a) {
+        if (a == 0) {
+            float filtroUnit[] = {1};
+            return new Kernel(1, 1, filtroUnit);
         }
 
-        float filtro []= {0, -a   , 0,
-                         -a, 4*a+1,-a,
-                          0, -a   , 0};
-        return new Kernel(3,3,filtro);
+        float filtro[] = {0, -a, 0,
+            -a, 4 * a + 1, -a,
+            0, -a, 0};
+        return new Kernel(3, 3, filtro);
     }
-    
+
     private BufferedImage getImageBand(BufferedImage img, int banda) {
         //Creamos el modelo de color de la nueva imagen basado en un espcio de color GRAY
         ColorSpace cs = ColorSpace.getInstance(ColorSpace.CS_GRAY);
@@ -1963,13 +2155,14 @@ private void conectarPixelListener(VentanaInterna vi) {
     }
 
     private Kernel getKernelBlur(int size) {
-        float filtro[] = new float[size*size];
-        for (int i = 0; i < size*size; i++) {
-            filtro[i] =(float)1/size*size;
+        float filtro[] = new float[size * size];
+        for (int i = 0; i < size * size; i++) {
+            filtro[i] = (float) 1 / size * size;
         }
         return new Kernel(size, size, filtro);
 
     }
+
     private Kernel getKernel(int selected) {
         //Next a average filter 5x5
         /*
@@ -1978,60 +2171,74 @@ private void conectarPixelListener(VentanaInterna vi) {
             0.04f, 0.04f, 0.04f, 0.04f, 0.04f,
             0.04f, 0.04f, 0.04f, 0.04f, 0.04f,
             0.04f, 0.04f, 0.04f, 0.04f, 0.04f};
-*/
-        float filtro7[] = {1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f,
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 
-                           1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f, 1/49f};
+         */
+        float filtro7[] = {1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f,
+            1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f, 1 / 49f};
 
-       k = null;
-      
-      
+        k = null;
+
         switch (selected) {
-            case 0 -> /*k = KernelProducer.createKernel(KernelProducer.TYPE_MEDIA_3x3);*/ k = new Kernel(7,7,filtro7);
-            case 1 -> k = KernelProducer.createKernel(KernelProducer.TYPE_BINOMIAL_3x3);
-            case 2 -> k = KernelProducer.createKernel(KernelProducer.TYPE_ENFOQUE_3x3);
-            case 3 -> k = KernelProducer.createKernel(KernelProducer.TYPE_RELIEVE_3x3);
-            case 4 -> k = KernelProducer.createKernel(KernelProducer.TYPE_LAPLACIANA_3x3);
+            case 0 ->
+                /*k = KernelProducer.createKernel(KernelProducer.TYPE_MEDIA_3x3);*/ k = new Kernel(7, 7, filtro7);
+            case 1 ->
+                k = KernelProducer.createKernel(KernelProducer.TYPE_BINOMIAL_3x3);
+            case 2 ->
+                k = KernelProducer.createKernel(KernelProducer.TYPE_ENFOQUE_3x3);
+            case 3 ->
+                k = KernelProducer.createKernel(KernelProducer.TYPE_RELIEVE_3x3);
+            case 4 ->
+                k = KernelProducer.createKernel(KernelProducer.TYPE_LAPLACIANA_3x3);
             default -> {
             }
         }
-      return k;
-  }
+        return k;
+    }
 
+    private class ManejadorVentanaInterna extends InternalFrameAdapter {
+
+        @Override
+        public void internalFrameActivated(javax.swing.event.InternalFrameEvent evt) {
+            VentanaInterna vi = (VentanaInterna) evt.getInternalFrame();
+            jToggleButtonStuffed.setSelected(vi.getLienzo2D().isFill());
+            colorFigure = vi.getLienzo2D().getColorFigure();
+            if (vi.getLienzo2D().getColorFigure() != null) {
+                jButtonColor.setBackground(vi.getLienzo2D().getColorFigure());
+
+            }
+            jToggleButtonTransparency.setSelected(vi.getLienzo2D().isTransparency());
+            jToggleButtonSmooth.setSelected(vi.getLienzo2D().isAlize());
+            jSliderStroke.setValue(vi.getLienzo2D().getThickness());
+            jToggleButtonLine.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.LINE);
+            jToggleButtonRectangle.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.RECTANGLE);
+            jToggleButtonEllipse.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.ELLIPSE);
+            jToggleButtonCurve.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.CURVE);
+            jToggleButtonSelect.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.SELECT);
+            jToggleButtonSet.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.LOCKED);
+            jToggleButtonDelete.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.DELETE);
+
+        }
+
+    }
     
-    private class ManejadorVentanaInterna extends InternalFrameAdapter{
-     @Override
-     public void internalFrameActivated(javax.swing.event.InternalFrameEvent evt) {
-         VentanaInterna vi = (VentanaInterna)evt.getInternalFrame();
-         jToggleButtonStuffed.setSelected(vi.getLienzo2D().isFill());
-         colorFigure = vi.getLienzo2D().getColorFigure();
-         if(vi.getLienzo2D().getColorFigure()!=null){
-                      jButtonColor.setBackground(vi.getLienzo2D().getColorFigure());
+    private class ManejadorAudio implements LineListener {
 
-         }
-         jToggleButtonTransparency.setSelected(vi.getLienzo2D().isTransparency());
-         jToggleButtonSmooth.setSelected(vi.getLienzo2D().isAlize());
-         jSliderStroke.setValue(vi.getLienzo2D().getThickness());
-         jToggleButtonLine.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.LINE);
-         jToggleButtonRectangle.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.RECTANGLE);
-         jToggleButtonEllipse.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.ELLIPSE);
-         jToggleButtonCurve.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.CURVE);
-         jToggleButtonSelect.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.SELECT);
-         jToggleButtonSet.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.LOCKED);
-         jToggleButtonDelete.setSelected(vi.getLienzo2D().getApaintTools() == APaintTools.DELETE);
-
-
-
-
-         
-     }
-     
-
-}
+        @Override
+        public void update(LineEvent event) {
+            if (event.getType() == LineEvent.Type.START) {
+                jToggleButtonPlay.setEnabled (false);
+            }
+            if (event.getType() == LineEvent.Type.STOP) {
+                jToggleButtonPlay.setEnabled (true);
+            }
+            if (event.getType() == LineEvent.Type.CLOSE) {
+            }
+        }
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -2053,6 +2260,7 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JButton jButtonSepia;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBoxColorBands;
+    private javax.swing.JComboBox<File> jComboBoxListSounds;
     private javax.swing.JDesktopPane jDesktopPaneColorSpace;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -2073,11 +2281,15 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JMenuItem jMenuItemNegativeImage;
     private javax.swing.JMenuItem jMenuItemNew;
     private javax.swing.JMenuItem jMenuItemOpen;
+    private javax.swing.JMenuItem jMenuItemOpenAudio;
     private javax.swing.JMenuItem jMenuItemRescaleOp;
     private javax.swing.JMenuItem jMenuItemSave;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JToolBar.Separator jSeparator1;
+    private javax.swing.JToolBar.Separator jSeparator10;
+    private javax.swing.JToolBar.Separator jSeparator11;
+    private javax.swing.JToolBar.Separator jSeparator12;
     private javax.swing.JToolBar.Separator jSeparator2;
     private javax.swing.JToolBar.Separator jSeparator3;
     private javax.swing.JToolBar.Separator jSeparator4;
@@ -2085,6 +2297,7 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JToolBar.Separator jSeparator6;
     private javax.swing.JToolBar.Separator jSeparator7;
     private javax.swing.JToolBar.Separator jSeparator8;
+    private javax.swing.JToolBar.Separator jSeparator9;
     private javax.swing.JSlider jSlideThreshold;
     private javax.swing.JSlider jSliderA;
     private javax.swing.JSlider jSliderB;
@@ -2102,11 +2315,14 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JToggleButton jToggleButtonLine;
     private javax.swing.JToggleButton jToggleButtonNew;
     private javax.swing.JToggleButton jToggleButtonOpen;
+    private javax.swing.JToggleButton jToggleButtonPlay;
+    private javax.swing.JToggleButton jToggleButtonRecord;
     private javax.swing.JToggleButton jToggleButtonRectangle;
     private javax.swing.JToggleButton jToggleButtonSave;
     private javax.swing.JToggleButton jToggleButtonSelect;
     private javax.swing.JToggleButton jToggleButtonSet;
     private javax.swing.JToggleButton jToggleButtonSmooth;
+    private javax.swing.JToggleButton jToggleButtonStop;
     private javax.swing.JToggleButton jToggleButtonStuffed;
     private javax.swing.JToggleButton jToggleButtonTransparency;
     private javax.swing.JToolBar jToolBar1;
@@ -2114,4 +2330,3 @@ private void conectarPixelListener(VentanaInterna vi) {
     private javax.swing.JLabel lblStatus;
     // End of variables declaration//GEN-END:variables
 }
-

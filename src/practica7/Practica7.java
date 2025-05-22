@@ -45,14 +45,4 @@ public class Practica7 {
             }
         });
     }
-      
-   
-      
-      
-
-    
-    
-    
-    
-    
 }
