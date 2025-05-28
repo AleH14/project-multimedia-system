@@ -4,6 +4,8 @@
  */
 package practica7;
 
+import uk.co.caprica.vlcj.discovery.NativeDiscovery;
+
 
 /**
  *
@@ -37,7 +39,10 @@ public class Practica7 {
             java.util.logging.Logger.getLogger(PrincipalFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-
+        boolean ok = new NativeDiscovery().discover();
+        if(!ok){
+            System.out.println("VLC no encontrado");
+        }
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {

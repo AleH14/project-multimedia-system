@@ -10,12 +10,12 @@ import sm.ajh.ui.Lienzo2D;
  *
  * @author Inspiron
  */
-public class VentanaInterna extends javax.swing.JInternalFrame {
+public class VentanaInternaImagen extends javax.swing.JInternalFrame {
 
     /**
      * Creates new form VentanaInternal
      */
-    public VentanaInterna() {
+    public VentanaInternaImagen() {
         initComponents();
     }
 
@@ -72,6 +72,8 @@ public class VentanaInterna extends javax.swing.JInternalFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_formInternalFrameActivated
 
+    
+    
     public Lienzo2D getLienzo2D() {
         return lienzo2D1;
 }

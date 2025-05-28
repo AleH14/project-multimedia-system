@@ -36,11 +36,14 @@ import javax.swing.JFileChooser;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import practica7.VentanaInternaImagen;
+import practica7.VentanaInternaVideo;
 import sm.ajh.graficos.APaintTools;
 import sm.ajh.image.ModifyToneOp;
 import sm.ajh.image.PosterizarOp;
 import sm.ajh.image.RojoOp;
 import sm.ajh.ui.Lienzo2D;
+import sm.image.ImageTools;
 import sm.image.KernelProducer;
 import sm.image.LookupTableProducer;
 import sm.image.SepiaOp;
@@ -48,6 +51,8 @@ import sm.image.TintOp;
 import sm.iu.DialogoFuncionABC;
 import sm.sound.SMClipPlayer;
 import sm.sound.SMSoundRecorder;
+import uk.co.caprica.vlcj.player.MediaPlayer;
+import uk.co.caprica.vlcj.player.MediaPlayerEventAdapter;
 
 /**
  *
@@ -80,7 +85,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     AffineTransform at;
     AffineTransformOp atop;
     LookupTable tabla;
-    VentanaInterna vi;
+    VentanaInternaImagen vi;
     DialogoFuncionABC dlgFuncion;
     SMClipPlayer player = null;
     SMSoundRecorder recorder = null;
@@ -89,7 +94,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     
 
 
-    private void conectarPixelListener(VentanaInterna vi) {
+    private void conectarPixelListener(VentanaInternaImagen vi) {
         vi.getLienzo2D().addPropertyChangeListener(
                 Lienzo2D.PROP_PIXEL,
                 evt -> lblStatus.setText(evt.getNewValue().toString())
@@ -97,9 +102,9 @@ public class PrincipalFrame extends javax.swing.JFrame {
     }
 
     private Lienzo2D getSelectedLienzo() {
-        VentanaInterna vi;
+        VentanaInternaImagen vi;
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         vi.getLienzo2D().setLockedSound(file = new File(getClass().getResource("/sounds/fijar.wav").getFile()));
         vi.getLienzo2D().setDeleteSound(file = new File(getClass().getResource("/sounds/eliminar.wav").getFile()));
 
@@ -184,6 +189,9 @@ public class PrincipalFrame extends javax.swing.JFrame {
         jComboBoxListSounds = new javax.swing.JComboBox<>();
         jSeparator11 = new javax.swing.JToolBar.Separator();
         jToggleButtonRecord = new javax.swing.JToggleButton();
+        jSeparator13 = new javax.swing.JToolBar.Separator();
+        jToggleButtonWebCam = new javax.swing.JToggleButton();
+        jToggleButtonCapture = new javax.swing.JToggleButton();
         jDesktopPaneColorSpace = new javax.swing.JDesktopPane();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenuFile = new javax.swing.JMenu();
@@ -192,6 +200,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         jMenuItemSave = new javax.swing.JMenuItem();
         jSeparator12 = new javax.swing.JToolBar.Separator();
         jMenuItemOpenAudio = new javax.swing.JMenuItem();
+        jMenuItemOpenVideo = new javax.swing.JMenuItem();
         jMenuImage = new javax.swing.JMenu();
         jMenuItemRescaleOp = new javax.swing.JMenuItem();
         jMenuItemConvolveOp = new javax.swing.JMenuItem();
@@ -964,6 +973,41 @@ public class PrincipalFrame extends javax.swing.JFrame {
         });
         jToolBar1.add(jToggleButtonRecord);
 
+        jSeparator13.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator13.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator13.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jToolBar1.add(jSeparator13);
+
+        jToggleButtonWebCam.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconsCamera/Camara.png"))); // NOI18N
+        jToggleButtonWebCam.setToolTipText("WebCam");
+        jToggleButtonWebCam.setAlignmentX(0.5F);
+        jToggleButtonWebCam.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jToggleButtonWebCam.setBorderPainted(false);
+        jToggleButtonWebCam.setFocusable(false);
+        jToggleButtonWebCam.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jToggleButtonWebCam.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jToggleButtonWebCam.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jToggleButtonWebCamActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(jToggleButtonWebCam);
+
+        jToggleButtonCapture.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconsCamera/Capturar.png"))); // NOI18N
+        jToggleButtonCapture.setToolTipText("Play");
+        jToggleButtonCapture.setAlignmentX(0.5F);
+        jToggleButtonCapture.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jToggleButtonCapture.setBorderPainted(false);
+        jToggleButtonCapture.setFocusable(false);
+        jToggleButtonCapture.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jToggleButtonCapture.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jToggleButtonCapture.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jToggleButtonCaptureActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(jToggleButtonCapture);
+
         getContentPane().add(jToolBar1, java.awt.BorderLayout.NORTH);
 
         javax.swing.GroupLayout jDesktopPaneColorSpaceLayout = new javax.swing.GroupLayout(jDesktopPaneColorSpace);
@@ -1010,7 +1054,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
         jSeparator12.setBackground(new java.awt.Color(0, 0, 0));
         jSeparator12.setForeground(new java.awt.Color(0, 0, 0));
-        jSeparator12.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jSeparator12.setSeparatorSize(new java.awt.Dimension(15, 15));
         jMenuFile.add(jSeparator12);
 
         jMenuItemOpenAudio.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IconosSounds/openAudio.png"))); // NOI18N
@@ -1021,6 +1065,15 @@ public class PrincipalFrame extends javax.swing.JFrame {
             }
         });
         jMenuFile.add(jMenuItemOpenAudio);
+
+        jMenuItemOpenVideo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconsCamera/AbrirVideo.png"))); // NOI18N
+        jMenuItemOpenVideo.setText("Open Video");
+        jMenuItemOpenVideo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItemOpenVideoActionPerformed(evt);
+            }
+        });
+        jMenuFile.add(jMenuItemOpenVideo);
 
         jMenuBar1.add(jMenuFile);
 
@@ -1099,7 +1152,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonColorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonColorActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             Color nuevoColor = JColorChooser.showDialog(this, "Choose a color", colorFigure);
             getSelectedLienzo().setColorFigure(nuevoColor);
@@ -1218,7 +1271,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemNewActionPerformed
         // TODO add your handling code here:
-        vi = new VentanaInterna();
+        vi = new VentanaInternaImagen();
         jDesktopPaneColorSpace.add(vi);
         vi.setVisible(true);
         BufferedImage img;
@@ -1254,7 +1307,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
                 File f = dlg.getSelectedFile();
                 BufferedImage img = ImageIO.read(f);
                 typeImg = getExtension(f);
-                vi = new VentanaInterna();
+                vi = new VentanaInternaImagen();
                 conectarPixelListener(vi);
                 vi.getLienzo2D().setImage(img);
                 this.jDesktopPaneColorSpace.add(vi);
@@ -1275,7 +1328,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         filterJPG = new FileNameExtensionFilter("images JPG ", "jpg", "jpeg");
         filterPNG = new FileNameExtensionFilter("Images PNG", "png");
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getPaintedImage();
             if (img != null) {
@@ -1311,7 +1364,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemRescaleOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemRescaleOpActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1330,7 +1383,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private void jMenuItemConvolveOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemConvolveOpActionPerformed
         // TODO add your handling code here:
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         float filter[] = {1 / 10f, 1 / 10f, 1 / 10f,
             1 / 10f, 1 / 2f, 1 / 10,
             1 / 10f, 1 / 10f, 1 / 10f};
@@ -1358,7 +1411,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jSliderBrightnessFocusGained
     //create a copy of the original canvas image 
     private void createCopyImage() {
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             ColorModel cm = vi.getLienzo2D().getImage().getColorModel();
             WritableRaster raster = vi.getLienzo2D().getImage().copyData(null);
@@ -1376,7 +1429,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private void jSliderBrightnessStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderBrightnessStateChanged
         // TODO add your handling code here:
         jSliderBrightness.setToolTipText("Brightness: " + jSliderBrightness.getValue());
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
 
             if (imgSource != null) {
@@ -1407,7 +1460,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         jSliderConstrast.setToolTipText("Constrast: " + jSliderConstrast.getValue());
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
                 try {
@@ -1424,7 +1477,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             k = getKernel(this.jComboBox1.getSelectedIndex());
@@ -1459,7 +1512,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         jSliderBlur.setToolTipText("Blur: " + jSliderBlur.getValue());
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1492,7 +1545,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         jSliderOutline.setToolTipText("Outline: " + jSliderOutline.getValue());
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1513,7 +1566,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemBandCombineOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemBandCombineOpActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1534,7 +1587,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemColorConvertOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemColorConvertOpActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1554,13 +1607,13 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonBandsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonBandsActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 for (int i = 0; i < img.getRaster().getNumBands(); i++) {
                     BufferedImage imgBands = getImageBand(img, i);
-                    vi = new VentanaInterna();
+                    vi = new VentanaInternaImagen();
                     vi.getLienzo2D().setImage(imgBands);
                     jDesktopPaneColorSpace.add(vi);
                     vi.setVisible(true);
@@ -1571,7 +1624,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1592,7 +1645,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jComboBoxColorBandsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBoxColorBandsActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1611,7 +1664,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
                 try {
                     ColorConvertOp op = new ColorConvertOp(cs, null);
                     imgDestination = op.filter(img, null);
-                    vi = new VentanaInterna();
+                    vi = new VentanaInternaImagen();
                     vi.setTitle(jComboBoxColorBands.getItemAt(selection));
                     vi.getLienzo2D().setImage(imgDestination);
                     jDesktopPaneColorSpace.add(vi);
@@ -1628,7 +1681,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemAffineTransformOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemAffineTransformOpActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1647,7 +1700,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemLookupOpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemLookupOpActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1670,7 +1723,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonContrastActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonContrastActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1689,7 +1742,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonLightActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonLightActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1708,7 +1761,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonDarkenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDarkenActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1727,11 +1780,26 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonOperator1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOperator1ActionPerformed
         // TODO add your handling code here:
+                vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            BufferedImage img = vi.getLienzo2D().getImage();
+            if (img != null) {
+                try {
+                    //el valor de a es el unico que tiene que ser modificado en este caso en la imagen original.
+                    //si a inicial en (0,255) la funcion de x<128 iniciara en el negativ
+                    //en el siguiente tramo todo se mantiene igual.
+                    imageTransfor(255, 128, 255, img);
+                } catch (IllegalArgumentException e) {
+                    System.err.println(e.getLocalizedMessage());
+                }
+            }
+        }
+
     }//GEN-LAST:event_jButtonOperator1ActionPerformed
 
     private void jButtonIncreaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonIncreaseActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1750,7 +1818,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonDecreaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDecreaseActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1769,7 +1837,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonRotate180ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRotate180ActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1815,7 +1883,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonOperatorActionPerformed
 
     private void imageTransfor(int a, int b, int c, BufferedImage img) {
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (img != null) {
                 try {
@@ -1871,8 +1939,8 @@ public class PrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jSliderCStateChanged
 
     private void jMenuItemNegativeImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemNegativeImageActionPerformed
-        // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        // TODO add your handling code here:|
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1891,12 +1959,12 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jMenuItemDuplicateImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemDuplicateImageActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
-                    vi = new VentanaInterna();
+                    vi = new VentanaInternaImagen();
                     vi.getLienzo2D().setImage(img);
                     vi.setTitle("Copia");
                     jDesktopPaneColorSpace.add(vi);
@@ -1927,7 +1995,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonDyeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDyeActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1944,7 +2012,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonSepiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonSepiaActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1975,7 +2043,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         jSliderPosterize.setToolTipText("Posterize: " + jSliderPosterize.getValue());
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
                 try {
@@ -1994,7 +2062,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonRedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRedActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -2013,7 +2081,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         jSlideThreshold.setToolTipText("Threshold: " + jSlideThreshold.getValue());
 
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
                 try {
@@ -2031,7 +2099,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private void jSliderToneStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderToneStateChanged
         // TODO add your handling code here:
         jSliderTone.setToolTipText("Tone: " + jSliderTone.getValue());
-        vi = (VentanaInterna) jDesktopPaneColorSpace.getSelectedFrame();
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             if (imgSource != null) {
                 try {
@@ -2083,6 +2151,12 @@ public class PrincipalFrame extends javax.swing.JFrame {
                 player.play();
             }
         }
+        
+        VentanaInternaVideo v= (VentanaInternaVideo)jDesktopPaneColorSpace.getSelectedFrame();
+        if(v!=null){
+            v.play();
+            v.addMediaPlayerEventListener(new VideoListener());
+        }
     }//GEN-LAST:event_jToggleButtonPlayActionPerformed
 
     private void jToggleButtonStopActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonStopActionPerformed
@@ -2105,6 +2179,14 @@ public class PrincipalFrame extends javax.swing.JFrame {
             jComboBoxListSounds.addItem(f);
             recordFile = null;
         }
+
+        VentanaInternaVideo v = (VentanaInternaVideo) jDesktopPaneColorSpace.getSelectedFrame();
+        if (v != null) {
+            v.stop();
+            v.addMediaPlayerEventListener(new VideoListener());
+        }
+
+
     }//GEN-LAST:event_jToggleButtonStopActionPerformed
 
     private void jToggleButtonRecordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonRecordActionPerformed
@@ -2128,6 +2210,51 @@ public class PrincipalFrame extends javax.swing.JFrame {
             }
         }       
     }//GEN-LAST:event_jToggleButtonRecordActionPerformed
+
+    private void jToggleButtonWebCamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonWebCamActionPerformed
+        // TODO add your handling code here:
+        VentanaInternaCamera vc = VentanaInternaCamera.getInstance();
+        if(vc!=null){
+            jDesktopPaneColorSpace.add(vc);
+            vc.setVisible(true);
+        }
+   
+    }//GEN-LAST:event_jToggleButtonWebCamActionPerformed
+
+    private void jToggleButtonCaptureActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonCaptureActionPerformed
+        // TODO add your handling code here: 
+        VentanaInternaCamera vc = (VentanaInternaCamera)jDesktopPaneColorSpace.getSelectedFrame();
+        if(vc!=null){
+            
+            BufferedImage img = vc.getImage();
+            img = ImageTools.convertImageType(img, BufferedImage.TYPE_3BYTE_BGR);
+            vi= new VentanaInternaImagen();
+            System.out.println(img.getType());
+            vi.getLienzo2D().setImage(img);
+            jDesktopPaneColorSpace.add(vi);
+            vi.setTitle("ScreenShot WebCam");
+            vi.setVisible(true);
+            
+        }
+
+    }//GEN-LAST:event_jToggleButtonCaptureActionPerformed
+
+    private void jMenuItemOpenVideoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemOpenVideoActionPerformed
+        // TODO add your handling code here:
+        JFileChooser dlg = new JFileChooser();
+        int resp = dlg.showOpenDialog(this);
+        if(resp==JFileChooser.APPROVE_OPTION){
+            try {
+                File f = dlg.getSelectedFile();
+                VentanaInternaVideo v = VentanaInternaVideo.getInstance(f);
+                jDesktopPaneColorSpace.add(v);
+                v.setVisible(true);
+                
+            } catch (Exception e) {
+                System.err.println("Error en el video");
+            }
+        }
+    }//GEN-LAST:event_jMenuItemOpenVideoActionPerformed
     private Kernel getKernelOutLine(int a) {
         if (a == 0) {
             float filtroUnit[] = {1};
@@ -2203,7 +2330,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
         @Override
         public void internalFrameActivated(javax.swing.event.InternalFrameEvent evt) {
-            VentanaInterna vi = (VentanaInterna) evt.getInternalFrame();
+            VentanaInternaImagen vi = (VentanaInternaImagen) evt.getInternalFrame();
             jToggleButtonStuffed.setSelected(vi.getLienzo2D().isFill());
             colorFigure = vi.getLienzo2D().getColorFigure();
             if (vi.getLienzo2D().getColorFigure() != null) {
@@ -2239,6 +2366,23 @@ public class PrincipalFrame extends javax.swing.JFrame {
             }
         }
     }
+    
+    private class VideoListener extends MediaPlayerEventAdapter {
+
+        public void playing(MediaPlayer mediaPlayer) {
+            jToggleButtonPlay.setEnabled(false);
+
+        }
+
+        public void paused(MediaPlayer mediaPlayer) {
+          jToggleButtonPlay.setEnabled(true);
+        }
+
+        public void finished(MediaPlayer mediaPlayer) {
+            this.paused(mediaPlayer);
+        }
+    }
+
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -2282,6 +2426,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem jMenuItemNew;
     private javax.swing.JMenuItem jMenuItemOpen;
     private javax.swing.JMenuItem jMenuItemOpenAudio;
+    private javax.swing.JMenuItem jMenuItemOpenVideo;
     private javax.swing.JMenuItem jMenuItemRescaleOp;
     private javax.swing.JMenuItem jMenuItemSave;
     private javax.swing.JPanel jPanel1;
@@ -2290,6 +2435,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JToolBar.Separator jSeparator10;
     private javax.swing.JToolBar.Separator jSeparator11;
     private javax.swing.JToolBar.Separator jSeparator12;
+    private javax.swing.JToolBar.Separator jSeparator13;
     private javax.swing.JToolBar.Separator jSeparator2;
     private javax.swing.JToolBar.Separator jSeparator3;
     private javax.swing.JToolBar.Separator jSeparator4;
@@ -2309,6 +2455,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JSlider jSliderPosterize;
     private javax.swing.JSlider jSliderStroke;
     private javax.swing.JSlider jSliderTone;
+    private javax.swing.JToggleButton jToggleButtonCapture;
     private javax.swing.JToggleButton jToggleButtonCurve;
     private javax.swing.JToggleButton jToggleButtonDelete;
     private javax.swing.JToggleButton jToggleButtonEllipse;
@@ -2325,6 +2472,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton jToggleButtonStop;
     private javax.swing.JToggleButton jToggleButtonStuffed;
     private javax.swing.JToggleButton jToggleButtonTransparency;
+    private javax.swing.JToggleButton jToggleButtonWebCam;
     private javax.swing.JToolBar jToolBar1;
     private javax.swing.JToolBar jToolBar2;
     private javax.swing.JLabel lblStatus;
