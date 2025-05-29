@@ -104,9 +104,13 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private Lienzo2D getSelectedLienzo() {
         VentanaInternaImagen vi;
 
-        vi =  (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
-        vi.getLienzo2D().setLockedSound(file = new File(getClass().getResource("/sounds/fijar.wav").getFile()));
-        vi.getLienzo2D().setDeleteSound(file = new File(getClass().getResource("/sounds/eliminar.wav").getFile()));
+        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null) {
+            vi.getLienzo2D().setLockedSound(file = new File(getClass().getResource("/sounds/fijar.wav").getFile()));
+            vi.getLienzo2D().setDeleteSound(file = new File(getClass().getResource("/sounds/eliminar.wav").getFile()));
+
+        }
+
 
         return vi != null ? vi.getLienzo2D() : null;
     }
