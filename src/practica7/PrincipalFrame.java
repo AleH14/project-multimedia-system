@@ -104,7 +104,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private Lienzo2D getSelectedLienzo() {
         VentanaInternaImagen vi;
 
-        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+        vi =  (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         vi.getLienzo2D().setLockedSound(file = new File(getClass().getResource("/sounds/fijar.wav").getFile()));
         vi.getLienzo2D().setDeleteSound(file = new File(getClass().getResource("/sounds/eliminar.wav").getFile()));
 
@@ -160,6 +160,8 @@ public class PrincipalFrame extends javax.swing.JFrame {
         jButtonPalette = new javax.swing.JToggleButton();
         jSliderTone = new javax.swing.JSlider();
         jSlideThreshold = new javax.swing.JSlider();
+        jSeparator15 = new javax.swing.JToolBar.Separator();
+        jButtonDuplicateImage = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabelTool = new javax.swing.JLabel();
         jLabelCoordinates = new javax.swing.JLabel();
@@ -607,6 +609,23 @@ public class PrincipalFrame extends javax.swing.JFrame {
         });
         jToolBar2.add(jSlideThreshold);
 
+        jSeparator15.setBackground(new java.awt.Color(0, 0, 0));
+        jSeparator15.setForeground(new java.awt.Color(0, 0, 0));
+        jSeparator15.setSeparatorSize(new java.awt.Dimension(15, 0));
+        jToolBar2.add(jSeparator15);
+
+        jButtonDuplicateImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/Duplicate.png"))); // NOI18N
+        jButtonDuplicateImage.setToolTipText("Duplicate Image");
+        jButtonDuplicateImage.setFocusable(false);
+        jButtonDuplicateImage.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButtonDuplicateImage.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        jButtonDuplicateImage.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonDuplicateImageActionPerformed(evt);
+            }
+        });
+        jToolBar2.add(jButtonDuplicateImage);
+
         jPanel1.setBackground(new java.awt.Color(204, 204, 204));
         jPanel1.setPreferredSize(new java.awt.Dimension(669, 40));
 
@@ -641,7 +660,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jToolBar2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 1198, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 1311, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1014,7 +1033,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         jDesktopPaneColorSpace.setLayout(jDesktopPaneColorSpaceLayout);
         jDesktopPaneColorSpaceLayout.setHorizontalGroup(
             jDesktopPaneColorSpaceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1198, Short.MAX_VALUE)
+            .addGap(0, 1311, Short.MAX_VALUE)
         );
         jDesktopPaneColorSpaceLayout.setVerticalGroup(
             jDesktopPaneColorSpaceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1200,42 +1219,62 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jToggleButtonStuffedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonStuffedActionPerformed
         // TODO add your handling code here:
-        Lienzo2D lienzo = getSelectedLienzo();
-        if (lienzo != null) {
-            lienzo.setFill(jToggleButtonStuffed.isSelected());
-            lienzo.updateSelectedShapeProperties();
-            lienzo.repaint();
+        if (vi != null) {
+            Lienzo2D lienzo = getSelectedLienzo();
+            if (lienzo != null) {
+
+            }
+            if (lienzo != null) {
+                lienzo.setFill(jToggleButtonStuffed.isSelected());
+                lienzo.updateSelectedShapeProperties();
+                lienzo.repaint();
+            }
+
         }
+
+
     }//GEN-LAST:event_jToggleButtonStuffedActionPerformed
 
     private void jToggleButtonTransparencyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonTransparencyActionPerformed
         // TODO add your handling code here:
-        Lienzo2D lienzo = getSelectedLienzo();
-        if (lienzo != null) {
-            lienzo.setTransparency(jToggleButtonTransparency.isSelected());
-            lienzo.updateSelectedShapeProperties();
-            lienzo.repaint();
+        if (vi != null) {
+            Lienzo2D lienzo = getSelectedLienzo();
+            if (lienzo != null) {
+                lienzo.setTransparency(jToggleButtonTransparency.isSelected());
+                lienzo.updateSelectedShapeProperties();
+                lienzo.repaint();
+            }
+
         }
+
     }//GEN-LAST:event_jToggleButtonTransparencyActionPerformed
 
     private void jToggleButtonSmoothActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonSmoothActionPerformed
         // TODO add your handling code here:
-        Lienzo2D lienzo = getSelectedLienzo();
-        if (lienzo != null) {
-            lienzo.setAlize(jToggleButtonSmooth.isSelected());
-            lienzo.updateSelectedShapeProperties();
-            lienzo.repaint();
+        if (vi != null) {
+            Lienzo2D lienzo = getSelectedLienzo();
+            if (lienzo != null) {
+                lienzo.setAlize(jToggleButtonSmooth.isSelected());
+                lienzo.updateSelectedShapeProperties();
+                lienzo.repaint();
+            }
+
         }
+
     }//GEN-LAST:event_jToggleButtonSmoothActionPerformed
 
     private void jSliderStrokeStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSliderStrokeStateChanged
         // TODO add your handling code here:
-        Lienzo2D lienzo = getSelectedLienzo();
-        if (lienzo != null) {
-            lienzo.setThickness(jSliderStroke.getValue());
-            lienzo.updateSelectedShapeProperties();
-            lienzo.repaint();
+        if (vi != null) {
+            Lienzo2D lienzo = getSelectedLienzo();
+            if (lienzo != null) {
+                lienzo.setThickness(jSliderStroke.getValue());
+                lienzo.updateSelectedShapeProperties();
+                lienzo.repaint();
+            }
+
         }
+
     }//GEN-LAST:event_jSliderStrokeStateChanged
 
     private void jToggleButtonSelectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButtonSelectActionPerformed
@@ -1515,7 +1554,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
-            if (img != null) {
+            if (img != null && imgSource!=null) {
                 try {
                     cop = new ConvolveOp(getKernelBlur(jSliderBlur.getValue()));
                     imgDestination = cop.filter(imgSource, null);
@@ -1548,7 +1587,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
         vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
-            if (img != null) {
+            if (img != null &&imgSource!=null ) {
 
                 try {
 
@@ -1799,7 +1838,10 @@ public class PrincipalFrame extends javax.swing.JFrame {
 
     private void jButtonIncreaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonIncreaseActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+
+            vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+
+        
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
@@ -1814,12 +1856,14 @@ public class PrincipalFrame extends javax.swing.JFrame {
                 }
             }
         }
+        
     }//GEN-LAST:event_jButtonIncreaseActionPerformed
 
     private void jButtonDecreaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDecreaseActionPerformed
         // TODO add your handling code here:
-        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
-        if (vi != null) {
+
+        vi =  (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+        if (vi != null ) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
@@ -1958,15 +2002,21 @@ public class PrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jMenuItemNegativeImageActionPerformed
 
     private void jMenuItemDuplicateImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemDuplicateImageActionPerformed
-        // TODO add your handling code here:
-        vi = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
+        // TODO add your handling code here:i = (VentanaInternaImagen) jDesktopPaneColorSpace.getSelectedFrame();
         if (vi != null) {
             BufferedImage img = vi.getLienzo2D().getImage();
             if (img != null) {
                 try {
+                    // Crear copia profunda
+                    BufferedImage copia = new BufferedImage(img.getWidth(), img.getHeight(), img.getType());
+                    Graphics2D g2d = copia.createGraphics();
+                    g2d.drawImage(img, 0, 0, null);
+                    g2d.dispose();
+
+                    // Crear nueva ventana con la copia
                     vi = new VentanaInternaImagen();
-                    vi.getLienzo2D().setImage(img);
-                    vi.setTitle("Copia");
+                    vi.getLienzo2D().setImage(copia);
+                    vi.setTitle("Copy");
                     jDesktopPaneColorSpace.add(vi);
                     vi.setVisible(true);
                 } catch (IllegalArgumentException e) {
@@ -1974,6 +2024,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
                 }
             }
         }
+
     }//GEN-LAST:event_jMenuItemDuplicateImageActionPerformed
 
     private void jButtonPaletteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPaletteActionPerformed
@@ -2232,7 +2283,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
             System.out.println(img.getType());
             vi.getLienzo2D().setImage(img);
             jDesktopPaneColorSpace.add(vi);
-            vi.setTitle("ScreenShot WebCam");
+            vi.setTitle("Webcam screenshot");
             vi.setVisible(true);
             
         }
@@ -2255,6 +2306,11 @@ public class PrincipalFrame extends javax.swing.JFrame {
             }
         }
     }//GEN-LAST:event_jMenuItemOpenVideoActionPerformed
+
+    private void jButtonDuplicateImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDuplicateImageActionPerformed
+        // TODO add your handling code here:
+        jMenuItemDuplicateImageActionPerformed(evt);  
+    }//GEN-LAST:event_jButtonDuplicateImageActionPerformed
     private Kernel getKernelOutLine(int a) {
         if (a == 0) {
             float filtroUnit[] = {1};
@@ -2393,6 +2449,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JButton jButtonContrast;
     private javax.swing.JButton jButtonDarken;
     private javax.swing.JButton jButtonDecrease;
+    private javax.swing.JButton jButtonDuplicateImage;
     private javax.swing.JButton jButtonDye;
     private javax.swing.JButton jButtonIncrease;
     private javax.swing.JButton jButtonLight;
@@ -2436,6 +2493,7 @@ public class PrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JToolBar.Separator jSeparator11;
     private javax.swing.JToolBar.Separator jSeparator12;
     private javax.swing.JToolBar.Separator jSeparator13;
+    private javax.swing.JToolBar.Separator jSeparator15;
     private javax.swing.JToolBar.Separator jSeparator2;
     private javax.swing.JToolBar.Separator jSeparator3;
     private javax.swing.JToolBar.Separator jSeparator4;
